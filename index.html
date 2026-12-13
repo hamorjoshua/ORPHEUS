@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#151a1c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>ORPHEUS · Multi-Round Deep Dive</title><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./apple-touch-icon.png"></head>
+<body><main><header><span>Permutation 10 / 10</span><button id="rules">Rules</button></header><h1 id="name"></h1><h2 id="title"></h2><p id="goal"></p><section id="stats" aria-label="Run counters"></section><section id="board" aria-label="Board"></section><div id="summary"></div><section class="tray"><div class="row"><span class="label" id="phase"></span><button id="inspect" class="link">Inspect state</button></div><div id="fields"></div><div class="row"><span id="forecast" aria-live="polite"></span><button id="diff" class="link">Preview</button></div><footer><button id="reset">Restart</button><button id="commit">Commit</button></footer></section><small id="save"></small></main><aside id="game-update" hidden><button>Load update</button></aside><dialog id="modal"><div class="row"><h2 id="dialog-title"></h2><button id="close">Close</button></div><pre id="details"></pre></dialog><script type="text/plain" id="rule-text">Choose an unused token, then deploy, move, stay or skip. After all tokens act, harvest connected tokens and choose whether each holds position or extracts to N0. The lowest numbered blocker remains.
+
+Permutation 10 — The Multi-Round Deep Dive (Code Name: ORPHEUS)
+Exact State Schema & Initial Setup
+Global State: round = 1 (max 8); activeTokens = 4 (each tracks pos ∈ {N0..N9} ); score = 0
+(target 32); homeNode = N0 (fixed); persistentBlocker = null .
+Node Yields: N0 = 0 ; Ring 1 ( N1–N3 ) = +1; Ring 2 ( N4–N6 ) = +3; Ring 3 ( N7–N9 ) = +6.
+Deterministic Resolution Algorithm (Per Round)
+1. Movement & Blocker Alternation: Each Token acts once per round (player chooses order):
+If at N0 : deploy to any empty Ring 1 node ( N1, N2, N3 ), OR skip deploying.
+If already deployed on node u (from prior Hold): MOVE 1 edge to an empty adjacent non- N0 node,
+OR STAY on u .
+Every Token that deploys, moves, or stays outside N0 immediately triggers 1 Blocker Card draw and
+placement.
+2. Return-Path, Harvest & Hold/Extract: Run BFS from N0 . Disconnected Tokens are permanently lost
+( activeTokens -= 1 , 0 yield). Connected Tokens immediately add node Yield to score ; player then
+chooses per Connected Token: EXTRACT (return to N0 ) or HOLD (remain on node into next round).
+3. Blocker Persistence & Check: Keep the single Blocker on the lowest Node ID on the board into the next
+round; clear all other Blockers. If activeTokens == 0 → DEFEAT. If round == 8 → VICTORY iff
+score ≥ 32 , else DEFEAT. Else round += 1 .
+
+Shared Return-Path Graph Rules (Applies to P8, P9, and P10)
+Base 10-Node Portrait Graph ( N0–N9 , 15 Undirected Edges):
+(Initial Home Anchor): [N1, N2, N3]
+N0
+Ring 1 (Inner Junctions): N1:[N0,N2,N4,N5] ; N2:[N0,N1,N3,N5] ; N3:[N0,N2,N5,N6]
+Ring 2 (Mid Nodes): N4:[N1,N5,N7] ; N5:[N1,N2,N3,N4,N6,N8] ; N6:[N3,N5,N9]
+Ring 3 (Outer Nodes): N7:[N4,N8] ; N8:[N5,N7,N9] ; N9:[N6,N8]
+Return-Path Connectivity Check (BFS): A deployed Player Token on node u is Connected iff a path of
+intact edges exists from u to homeNode containing zero Blocker-occupied nodes. homeNode can never
+hold a Blocker.
+
+Deterministic 10-Card Blocker Deck (shuffled once at initRun(seed) ; reshuffled when empty): Each
+card defines a 3-Node priority array [Primary, Secondary, Tertiary] . Place 1 Blocker on the first
+node that is NOT homeNode , NOT occupied by a Blocker, and NOT occupied by a Player Token (fallback:
+lowest-ID legal non- homeNode ; discard if none).
+BLK-01:[N5,N2,N8] | BLK-02:[N1,N4,N7] | BLK-03:[N3,N6,N9] | BLK-04:[N2,N5,N1] |
+BLK-05:[N4,N1,N8]
+BLK-06:[N6,N3,N8]     | BLK-07:[N5,N1,N3] | BLK-08:[N2,N4,N6] | BLK-09:[N8,N5,N7] |
+BLK-10:[N1,N3,N2]
+
+</script><script type="module" src="./src/ui.js"></script><script type="module" src="./src/pwa.js"></script></body></html>
