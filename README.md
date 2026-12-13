@@ -1,4 +1,4 @@
-# ORPHEUS
+# 10 · Hold or Extract
 Multi-Round Deep Dive
 
 ## Run

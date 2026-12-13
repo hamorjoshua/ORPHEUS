@@ -1,12 +1,12 @@
 {
-  "name": "Multi-Round Deep Dive",
-  "short_name": "ORPHEUS",
+  "name": "10 \u00b7 Hold or Extract",
+  "short_name": "Hold or Extract",
   "description": "Hold or extract connected tokens to score 32 points in eight rounds.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#151a1c",
-  "theme_color": "#151a1c",
+  "background_color": "#f6f3e9",
+  "theme_color": "#f6f3e9",
   "icons": [
     {
       "src": "./icon-192.png",
