@@ -5,7 +5,8 @@ export function shuffle(items, s) {
   const a = [...items];
   for (let i = a.length - 1; i > 0; i--) {
     s.seed = (Math.imul(s.seed, 1664525) + 1013904223) >>> 0;
-    const j = s.seed % (i + 1);
+    // The generator's low bits repeat quickly, so draw from the high ones.
+    const j = Math.floor((s.seed / 4294967296) * (i + 1));
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;

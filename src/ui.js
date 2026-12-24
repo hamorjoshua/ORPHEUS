@@ -31,7 +31,9 @@ try {
 } catch {
   saved = false;
 }
-state ??= initRun();
+// Each new run draws its own seed. The save holds the resulting deal.
+const deal = () => initRun(crypto.getRandomValues(new Uint32Array(1))[0]);
+state ??= deal();
 const modal = $("dialog");
 const nav = (cmd, glyph, label) =>
   `<button data-cmd="${cmd}" aria-label="${label}">${icon(glyph)}<span>${label}</span></button>`;
@@ -159,7 +161,7 @@ function commit() {
 }
 function restart() {
   modal.close();
-  state = initRun(1);
+  state = deal();
   records = [];
   save();
   refresh();
